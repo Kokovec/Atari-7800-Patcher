@@ -1,4 +1,6 @@
 # Atari-7800-Patcher
+**This fork adds Atari Lynx games: see [Atari Lynx support](#atari-lynx-support-this-fork).**
+
 Patch the Atari 7800+ to play games off a flash drive.
 This console has retroarch built in and that is being used to emulate the carts. What this does is it creates a menu to allow you to load backups from a flash drive and also load cartridges.
 
@@ -58,8 +60,22 @@ Keep a copy of the stock firmware file so you can go back.
 | 16:9 / 4:3 switch | Large picture (1120x714) / small picture (480x306), can be changed during a game |
 
 Optional files in the top folder of the flash drive:
-- `lynx_size.txt`: two numbers from 1 to 7, the picture size for 16:9 and then 4:3. The default is `7 3`.
+- `lynx_size.txt`: two numbers from 1 to 7, the picture size for 16:9 and then 4:3 (see the table below). The default is `7 3`.
 - `lynx_swap_ab`: an empty file that swaps the A and B buttons.
+
+Sizes for `lynx_size.txt`, on the console's 1280x720 screen:
+
+| Number | Picture size |
+|---|---|
+| 1 | 160x102 |
+| 2 | 320x204 |
+| 3 | 480x306 (4:3 default) |
+| 4 | 640x408 |
+| 5 | 800x510 |
+| 6 | 960x612 |
+| 7 | 1120x714 (16:9 default) |
+
+For example, `5 3` gives 800x510 in 16:9 and 480x306 in 4:3. The file is read each time a Lynx game starts. Games played with the Lynx held upright have width and height swapped and stop at size 4 (408x640), the largest that fits.
 
 Other changes, for all games:
 - The exit shortcut now needs exactly Select + Reset, so flipping a switch while holding one of them no longer quits a game.
