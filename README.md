@@ -1,5 +1,5 @@
 # Atari-7800-Patcher
-**This fork adds Atari Lynx games: see [Atari Lynx support](#atari-lynx-support-this-fork).**
+**This fork adds Atari Lynx and NES games: see [Atari Lynx support](#atari-lynx-support-this-fork) and [NES support](#nes-support-this-fork).**
 
 Patch the Atari 7800+ to play games off a flash drive.
 This console has retroarch built in and that is being used to emulate the carts. What this does is it creates a menu to allow you to load backups from a flash drive and also load cartridges.
@@ -43,11 +43,13 @@ Paddles work, but you have to press fire to establish player 1.
 
 ## Atari Lynx support (this fork)
 
-`patch_atari_usb_menu_lynx_v5.py` does everything the original script does and also runs Atari Lynx games (`.lnx`) from the USB menu. It is for the Atari 7800+ with firmware 2.0.1.7 and has been tested on a real console.
+`patch_atari_usb_menu_lynx_v7.py` does everything the original script does and also runs Atari Lynx (`.lnx`) and NES (`.nes`) games from the USB menu. It is for the Atari 7800+ with firmware 2.0.1.7 and has been tested on a real console.
 
 To install, follow the steps above, but use the stock, unpatched firmware file and run:
 
-`python3 patch_atari_usb_menu_lynx_v5.py Atari_Firmware.img patched.img`
+`python3 patch_atari_usb_menu_lynx_v7.py Atari_Firmware.img patched.img`
+
+`patch_atari_usb_menu_lynx_v5.py` is the previous version, with Lynx but without NES.
 
 Keep a copy of the stock firmware file so you can go back.
 
@@ -82,3 +84,23 @@ Other changes, for all games:
 - A flash drive that the console mounts twice while booting is listed only once.
 
 The Lynx emulator is a modified build of [libretro-handy](https://github.com/libretro/libretro-handy). The changes are in `lynx-core-src`. No games or Atari firmware are included.
+
+## NES support (this fork)
+
+Included in `patch_atari_usb_menu_lynx_v7.py`; install it as described above. Put your own unzipped `.nes` files, up to 4 MB each, on the flash drive.
+
+| Console | NES |
+|---|---|
+| Joystick | Direction pad |
+| First fire button | B |
+| Second fire button | A |
+| Select | Select |
+| Reset or Pause | Start |
+| Controller in the right port | Player 2 |
+| 16:9 / 4:3 switch | Full screen width / the shape of an old TV |
+
+- To swap A and B, put an empty file named `nes_swap_ab` in the top folder of the flash drive.
+- Games with a battery save are saved on the console about every 10 seconds and when you leave the game with Select + Reset.
+- Light gun games do not work.
+
+The NES emulator is [libretro-fceumm](https://github.com/libretro/libretro-fceumm) (GPL version 2) with an added display and controller layer. The source is in `nes-core-src`.

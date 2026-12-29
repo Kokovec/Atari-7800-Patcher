@@ -1,6 +1,6 @@
 # Lynx core source changes
 
-`handy_plus_libretro.so`, embedded in `patch_atari_usb_menu_lynx_v5.py`, is a modified build of
+`handy_plus_libretro.so`, embedded in `patch_atari_usb_menu_lynx_v5.py` and `_v7.py`, is a modified build of
 [libretro-handy](https://github.com/libretro/libretro-handy) at commit
 `bc55d462f0b2d6b073ea93dc552ebd73cec60fd1`. It is not the original Handy.
 
