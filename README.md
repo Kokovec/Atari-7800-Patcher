@@ -43,11 +43,11 @@ Paddles work, but you have to press fire to establish player 1.
 
 ## Atari Lynx support (this fork)
 
-`patch_atari_usb_menu_lynx_v3.py` does everything the original script does and also runs Atari Lynx games (`.lnx`) from the USB menu. It is for the Atari 7800+ with firmware 2.0.1.7 and has been tested on a real console.
+`patch_atari_usb_menu_lynx_v5.py` does everything the original script does and also runs Atari Lynx games (`.lnx`) from the USB menu. It is for the Atari 7800+ with firmware 2.0.1.7 and has been tested on a real console.
 
 To install, follow the steps above, but use the stock, unpatched firmware file and run:
 
-`python3 patch_atari_usb_menu_lynx_v3.py Atari_Firmware.img patched.img`
+`python3 patch_atari_usb_menu_lynx_v5.py Atari_Firmware.img patched.img`
 
 Keep a copy of the stock firmware file so you can go back.
 
