@@ -37,3 +37,32 @@ For boxart the images need to be in the rom directory/images. .jpg and .png are 
 Paddles work, but you have to press fire to establish player 1. 
 
 *Claude was used to help create this script. I tested over 30 different firmware revisions and settled on this one. 
+
+
+## Atari Lynx support (this fork)
+
+`patch_atari_usb_menu_lynx_v3.py` does everything the original script does and also runs Atari Lynx games (`.lnx`) from the USB menu. It is for the Atari 7800+ with firmware 2.0.1.7 and has been tested on a real console.
+
+To install, follow the steps above, but use the stock, unpatched firmware file and run:
+
+`python3 patch_atari_usb_menu_lynx_v3.py Atari_Firmware.img patched.img`
+
+Keep a copy of the stock firmware file so you can go back.
+
+| Console | Lynx |
+|---|---|
+| Joystick and two fire buttons | Direction pad, A and B |
+| Select | Option 1 |
+| Reset | Option 2 |
+| Pause | Pause |
+| 16:9 / 4:3 switch | Large picture (1120x714) / small picture (480x306), can be changed during a game |
+
+Optional files in the top folder of the flash drive:
+- `lynx_size.txt`: two numbers from 1 to 7, the picture size for 16:9 and then 4:3. The default is `7 3`.
+- `lynx_swap_ab`: an empty file that swaps the A and B buttons.
+
+Other changes, for all games:
+- The exit shortcut now needs exactly Select + Reset, so flipping a switch while holding one of them no longer quits a game.
+- A flash drive that the console mounts twice while booting is listed only once.
+
+The Lynx emulator is a modified build of [libretro-handy](https://github.com/libretro/libretro-handy). The changes are in `lynx-core-src`. No games or Atari firmware are included.
