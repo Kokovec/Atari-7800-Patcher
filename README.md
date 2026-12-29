@@ -89,6 +89,8 @@ The Lynx emulator is a modified build of [libretro-handy](https://github.com/lib
 
 Included in `patch_atari_usb_menu_lynx_v7.py`; install it as described above. Put your own unzipped `.nes` files, up to 4 MB each, on the flash drive.
 
+**NES controllers are not supported.** NES games are played with the Atari 7800 controller only.
+
 | Console | NES |
 |---|---|
 | Joystick | Direction pad |
