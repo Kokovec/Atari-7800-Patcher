@@ -1,5 +1,5 @@
 # Atari-7800-Patcher
-**This fork adds Atari Lynx and NES games: see [Atari Lynx support](#atari-lynx-support-this-fork) and [NES support](#nes-support-this-fork).**
+**This fork adds Atari Lynx, NES, Sega Master System, Game Gear and SG-1000 games: see [Atari Lynx support](#atari-lynx-support-this-fork), [NES support](#nes-support-this-fork) and [Sega support](#sega-master-system-game-gear-and-sg-1000-support-this-fork).**
 
 Patch the Atari 7800+ to play games off a flash drive.
 This console has retroarch built in and that is being used to emulate the carts. What this does is it creates a menu to allow you to load backups from a flash drive and also load cartridges.
@@ -43,13 +43,13 @@ Paddles work, but you have to press fire to establish player 1.
 
 ## Atari Lynx support (this fork)
 
-`patch_atari_usb_menu_lynx_v7.py` does everything the original script does and also runs Atari Lynx (`.lnx`) and NES (`.nes`) games from the USB menu. It is for the Atari 7800+ with firmware 2.0.1.7 and has been tested on a real console.
+`patch_atari_usb_menu_lynx_v8.py` does everything the original script does and also runs Atari Lynx (`.lnx`), NES (`.nes`), Master System (`.sms`), Game Gear (`.gg`) and SG-1000 (`.sg`) games from the USB menu. It is for the Atari 7800+ with firmware 2.0.1.7 and has been tested on a real console.
 
 To install, follow the steps above, but use the stock, unpatched firmware file and run:
 
-`python3 patch_atari_usb_menu_lynx_v7.py Atari_Firmware.img patched.img`
+`python3 patch_atari_usb_menu_lynx_v8.py Atari_Firmware.img patched.img`
 
-`patch_atari_usb_menu_lynx_v5.py` is the previous version, with Lynx but without NES.
+Older versions: `patch_atari_usb_menu_lynx_v7.py` has Lynx and NES, and `patch_atari_usb_menu_lynx_v5.py` has Lynx only.
 
 Keep a copy of the stock firmware file so you can go back.
 
@@ -87,7 +87,7 @@ The Lynx emulator is a modified build of [libretro-handy](https://github.com/lib
 
 ## NES support (this fork)
 
-Included in `patch_atari_usb_menu_lynx_v7.py`; install it as described above. Put your own unzipped `.nes` files, up to 4 MB each, on the flash drive.
+Included in `patch_atari_usb_menu_lynx_v8.py`; install it as described above. Put your own unzipped `.nes` files, up to 4 MB each, on the flash drive.
 
 **NES controllers are not supported.** NES games are played with the Atari 7800 controller only.
 
@@ -106,3 +106,27 @@ Included in `patch_atari_usb_menu_lynx_v7.py`; install it as described above. Pu
 - Light gun games do not work.
 
 The NES emulator is [libretro-fceumm](https://github.com/libretro/libretro-fceumm) (GPL version 2) with an added display and controller layer. The source is in `nes-core-src`.
+
+## Sega Master System, Game Gear and SG-1000 support (this fork)
+
+Included in `patch_atari_usb_menu_lynx_v8.py`; install it as described above. Put your own unzipped `.sms`, `.gg` or `.sg` files, up to 4 MB each, on the flash drive.
+
+**Sega controllers are not supported.** These games are played with the Atari 7800 controller only.
+
+| Console | Sega |
+|---|---|
+| Joystick | Direction pad |
+| First fire button | Button 1 |
+| Second fire button | Button 2 |
+| Pause | Pause (Start on Game Gear) |
+| Reset | Restarts the game |
+| Right difficulty switch | B = FM sound, A = standard sound |
+| Controller in the right port | Player 2 |
+| 16:9 / 4:3 switch | Full screen width / the shape of an old TV |
+
+- FM sound: some Master System games have a second soundtrack for Sega's FM sound chip. Games look for the chip only when they start, so set the switch first, or flip it during a game and press Reset. Reset starts the game from the beginning.
+- To swap buttons 1 and 2, put an empty file named `sega_swap_12` in the top folder of the flash drive.
+- Games with a battery save are saved on the console about every 10 seconds and when you leave the game with Select + Reset.
+- Light gun, paddle and trackball games do not work properly.
+
+The emulator is [Genesis Plus GX](https://github.com/libretro/Genesis-Plus-GX) with an added display and controller layer. Its license does not allow selling it or using it commercially, and that applies to `patch_atari_usb_menu_lynx_v8.py` too, because the emulator is inside it. The source and license are in `sega-core-src`.
