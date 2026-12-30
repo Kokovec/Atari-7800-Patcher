@@ -1,0 +1,12 @@
+diff --git a/src/r_main.c b/src/r_main.c
+index 3efcb77..4f7a1a4 100644
+--- a/src/r_main.c
++++ b/src/r_main.c
+@@ -633,6 +633,7 @@ void R_Init (void)
+   R_LoadTrigTables();
+   lprintf(LO_INFO, "\nR_InitData:\n");
+   R_InitData();
++  R_InitPatches();   /* Atari 7800+: R_SetViewSize below reads the sky's patch in Heretic, which crashed without this */
+   R_SetViewSize(screenblocks);
+   lprintf(LO_INFO, "\nR_Init: R_InitPlanes\n");
+   R_InitPlanes();

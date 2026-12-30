@@ -1,9 +1,18 @@
 # Atari-7800-Patcher
-**This fork adds Atari Lynx, NES, Sega Master System, Game Gear and SG-1000 games: see [Atari Lynx support](#atari-lynx-support-this-fork), [NES support](#nes-support-this-fork) and [Sega support](#sega-master-system-game-gear-and-sg-1000-support-this-fork).**
+**This fork adds Atari Lynx, NES, Sega Master System, Game Gear and SG-1000 games: see [Atari Lynx support](#atari-lynx-support-this-fork), [NES support](#nes-support-this-fork) and [Sega support](#sega-master-system-game-gear-and-sg-1000-support-this-fork). A separate [Doom edition](#doom-edition-this-fork) plays Doom instead.**
 
 ## Versions in this fork
 
-**Each version includes all the emulators and features of the version before it, so you only need the newest one: `patch_atari_usb_menu_lynx_v9.py`.** The file names still say "lynx", but the newer versions run much more than Lynx games.
+There are two separate patchers. The console runs one at a time, so choose the one with the games you want:
+
+| | 2600 and 7800 | Lynx, NES and Sega | Doom |
+|---|---|---|---|
+| **Main version:** `patch_atari_usb_menu_lynx_v9.py` | Yes | Yes | No |
+| **Doom edition:** `patch_atari_usb_menu_doom_v10.py` | Yes | No | Yes |
+
+### Main version
+
+**Each version in this table includes all the emulators and features of the version before it, so you only need the newest one: `patch_atari_usb_menu_lynx_v9.py`.** The file names still say "lynx", but the newer versions run much more than Lynx games.
 
 | Version | 2600 and 7800 | Lynx | NES | Master System, Game Gear, SG-1000 | What it added |
 |---|---|---|---|---|---|
@@ -12,7 +21,13 @@
 | v7 | Yes | Yes | Yes | No | NES games |
 | v5 | Yes | Yes | No | No | Lynx games |
 
-Always patch the stock, unpatched firmware file. Don't run one version on a file that another version has already patched.
+### Doom edition
+
+It has its own version numbers, so Doom v10 is not a newer version of v9 above. Only v10 is published here. See [Doom edition](#doom-edition-this-fork).
+
+### Before you patch
+
+Always patch the stock, unpatched firmware file. To change from one patcher to the other, patch the stock file again and run the updater again. Don't run one version on a file that another version has already patched.
 
 ## About the original patcher
 
@@ -155,3 +170,58 @@ Game Gear picture sizes (v9 and later) are whole multiples of its 160x144 screen
 For example, `5 4` gives 800x720 in 16:9 and 640x576 in 4:3. The file is read each time a Game Gear game starts and does not affect other games.
 
 The emulator is [Genesis Plus GX](https://github.com/libretro/Genesis-Plus-GX) with an added display and controller layer. Its license does not allow selling it or using it commercially, and that applies to v8 and every later version of the patcher too, because the emulator is inside them. The source and license are in `sega-core-src`.
+
+## Doom edition (this fork)
+
+`patch_atari_usb_menu_doom_v10.py` is a separate patcher. It plays 2600 and 7800 games, cartridges, and Doom games (`.wad`) from the USB menu. **It does not include Lynx, NES or Sega games.**
+
+No games are included. Use your own WAD files, up to 512 MB each. The free game [Freedoom](https://freedoom.github.io) also works, tested in emulation.
+
+To install, follow the steps at the top, but use the stock, unpatched firmware file and run:
+
+`python3 patch_atari_usb_menu_doom_v10.py Atari_Firmware.img patched.img`
+
+What has been tested:
+
+| Game | Tested |
+|---|---|
+| Doom, Doom shareware, Doom II | On a real Atari 7800+ |
+| Hexen | Briefly on a real console with an earlier build. The difficulty switches below have not been tried in it |
+| Heretic | Only in emulation, with the free game Blasphemer |
+| Add-on WADs | Mostly in emulation |
+
+### Controls
+
+| Console | Doom |
+|---|---|
+| Joystick | Walk and turn |
+| First fire button | Shoot; choose in menus |
+| Second fire button, tapped | Use: open doors and press switches; go back in menus |
+| Second fire button, held + left or right | Sidestep |
+| Select | Next weapon |
+| Reset | Map |
+| Pause | Menu, where you can save and load games |
+| Left difficulty switch | A = walk, B = run |
+| Right difficulty switch | A = normal game, B = god mode, all weapons and unlimited ammo |
+| 16:9 / 4:3 switch | Wider view / original shape |
+| Select + Reset for 3 seconds | Back to the game list |
+
+In Heretic and Hexen, hold Select and use the joystick left or right to choose an item, up or down to fly, and the first fire button to use the item. In Hexen, Select + the second fire button jumps.
+
+- **Set both difficulty switches to A for a normal game.** You can flip them at any time while playing.
+- When the right switch goes back to A, you keep the ammo but lose the weapons that the switch gave you. A weapon you pick up while the switch is on B is lost too.
+- In Doom and Heretic, a game saved with the right switch on B keeps all the weapons when you load it.
+- God mode turns off on the floor that ends Doom's first episode, because that level only ends when you are nearly killed.
+- Saved games are kept in the console, separately for each WAD.
+
+### Add-on WADs
+
+Put the add-on and the full game it needs (for example `DOOM2.WAD`) on the flash drive, then choose the add-on in the menu. The full game is found automatically.
+
+- To choose the full game yourself, put a text file next to the add-on, named like it. For `mylevels.wad`, make `mylevels.game.txt` with the file name of the game in it, for example `TNT.WAD`.
+- To load several add-ons together, make a text file ending in `.m3u` with one file name on each line, and choose that in the menu.
+- A `.deh` or `.bex` file with the same name as the add-on is loaded with it.
+- If a game returns to the menu straight away, open `romenu_log.txt` on the flash drive and look for `MISSING GAME` or `MISSING FILE`.
+- Add-ons made for newer Doom programs such as GZDoom may not work.
+
+The Doom engine is [PrBoom](https://github.com/libretro/libretro-prboom) (GPL version 2) with an added display and controller layer. The source is in `doom-core-src`.
