@@ -1,6 +1,6 @@
 # NES core source
 
-`fceumm_plus_libretro.so`, embedded in `patch_atari_usb_menu_lynx_v7.py` and every later version, is built from
+`fceumm_plus_libretro.so`, embedded in `patch_atari_usb_menu_lynx_v9.py`, is built from
 [libretro-fceumm](https://github.com/libretro/libretro-fceumm) at commit
 `261ae5db3be626f39c8ff355cce333ac91e9a9d3`, plus one added file. FCEUmm's own source is not changed.
 
