@@ -14,10 +14,13 @@ The console runs one at a time, so choose the one with the games you want:
 |---|---|
 | `patch_atari_usb_menu_lynx_v9.py` | **All systems except Doom:** Atari 2600, 7800 and [Lynx](#atari-lynx), [NES](#nes), [Sega Master System, Game Gear and SG-1000](#sega-master-system-game-gear-and-sg-1000) |
 | `patch_atari_usb_menu_doom_v10.py` | **[Doom](#doom)**, plus Atari 2600 and 7800 |
+| `patch_atari_usb_menu_all_v10.py` | **Everything:** all the systems above, including Doom, in one |
 
-Each file is the newest version and contains everything it needs. They have separate version numbers, so Doom v10 is not a newer version of v9.
+Each file is the newest version and contains everything it needs. The numbers don't tell you which patcher has more in it: Doom v10 is not a newer version of v9.
 
-Both are for the Atari 7800+ with firmware 2.0.1.7 and have been tested on a real console. For the Atari 2600+, see the [original project](https://github.com/hiretsume/Atari-7800-Patcher).
+The combined patcher has the same emulators as the other two, and games play the same way. It nearly fills the space in the console, so emulators added in the future may only come to the other patchers.
+
+All three are for the Atari 7800+ with firmware 2.0.1.7 and have been tested on a real console. For the Atari 2600+, see the [original project](https://github.com/hiretsume/Atari-7800-Patcher).
 
 ## What you need
 
@@ -36,24 +39,27 @@ Both are for the Atari 7800+ with firmware 2.0.1.7 and have been tested on a rea
    `python3 patch_atari_usb_menu_lynx_v9.py Atari_Firmware.img patched.img`
 
    `python3 patch_atari_usb_menu_doom_v10.py Atari_Firmware.img patched.img`
+
+   `python3 patch_atari_usb_menu_all_v10.py Atari_Firmware.img patched.img`
 5. Delete `Atari_Firmware.img` and rename `patched.img` to `Atari_Firmware.img`.
 6. Run the updater .exe in the folder and update the console as usual.
 7. Put your games on the flash drive and connect it.
 
-**Always patch the stock firmware file**, not one that has already been patched. To change to the other patcher, or from an older version, patch the stock file again and run the updater again.
+**Always patch the stock firmware file**, not one that has already been patched. To change to another patcher, or from an older version, patch the stock file again and run the updater again.
 
 ## Using the menu
 
 - With a flash drive connected, the console starts with a menu. Choose a game, or choose to load the cartridge.
 - Without a flash drive, an inserted cartridge starts by itself. With neither, you see the "no game detected" screen.
 - **To leave a game, hold Select + Reset for 3 seconds.** This goes back to the menu.
+- **7800 games must have names ending in `.a78`.** The menu starts every `.bin` file as a 2600 game, so a 7800 game named `.bin` gives static instead of playing. Rename it to `.a78`. For 2600 games, both `.a26` and `.bin` work.
 - Games can be in folders, up to 5 levels deep.
 - The original joystick, the original paddles and the CX78+ controller work. With paddles, press fire first to become player 1.
 - Box art: put .jpg or .png pictures in a folder named `images` next to the games, with the same name as the game. For `2600/berzerk.a26`, use `2600/images/berzerk.jpg`.
 
 ## Atari Lynx
 
-In `patch_atari_usb_menu_lynx_v9.py`. Put your own `.lnx` files on the flash drive.
+In `patch_atari_usb_menu_lynx_v9.py` and `patch_atari_usb_menu_all_v10.py`. Put your own `.lnx` files on the flash drive.
 
 | Console | Lynx |
 |---|---|
@@ -85,7 +91,7 @@ The Lynx emulator is a modified build of [libretro-handy](https://github.com/lib
 
 ## NES
 
-In `patch_atari_usb_menu_lynx_v9.py`. Put your own unzipped `.nes` files, up to 4 MB each, on the flash drive.
+In `patch_atari_usb_menu_lynx_v9.py` and `patch_atari_usb_menu_all_v10.py`. Put your own unzipped `.nes` files, up to 4 MB each, on the flash drive.
 
 **NES controllers are not supported.** NES games are played with the Atari 7800 controller only.
 
@@ -107,7 +113,7 @@ The NES emulator is [libretro-fceumm](https://github.com/libretro/libretro-fceum
 
 ## Sega Master System, Game Gear and SG-1000
 
-In `patch_atari_usb_menu_lynx_v9.py`. Put your own unzipped `.sms`, `.gg` or `.sg` files, up to 4 MB each, on the flash drive.
+In `patch_atari_usb_menu_lynx_v9.py` and `patch_atari_usb_menu_all_v10.py`. Put your own unzipped `.sms`, `.gg` or `.sg` files, up to 4 MB each, on the flash drive.
 
 **Sega controllers are not supported.** These games are played with the Atari 7800 controller only.
 
@@ -139,11 +145,11 @@ Game Gear picture sizes are whole multiples of its 160x144 screen. To choose you
 
 For example, `5 4` gives 800x720 in 16:9 and 640x576 in 4:3. The file is read each time a Game Gear game starts and does not affect other games.
 
-The emulator is [Genesis Plus GX](https://github.com/libretro/Genesis-Plus-GX) with an added display and controller layer. Its license does not allow selling it or using it commercially, and that applies to `patch_atari_usb_menu_lynx_v9.py` too, because the emulator is inside it. The source and license are in `sega-core-src`.
+The emulator is [Genesis Plus GX](https://github.com/libretro/Genesis-Plus-GX) with an added display and controller layer. Its license does not allow selling it or using it commercially, and that applies to `patch_atari_usb_menu_lynx_v9.py` and `patch_atari_usb_menu_all_v10.py` too, because the emulator is inside them. The source and license are in `sega-core-src`.
 
 ## Doom
 
-In `patch_atari_usb_menu_doom_v10.py`, a separate patcher. **It does not include Lynx, NES or Sega games.** Put your own `.wad` files, up to 512 MB each, on the flash drive. The free game [Freedoom](https://freedoom.github.io) also works, tested in emulation.
+In `patch_atari_usb_menu_doom_v10.py`, which does not include Lynx, NES or Sega games, and in `patch_atari_usb_menu_all_v10.py`, which does. Put your own `.wad` files, up to 512 MB each, on the flash drive. The free game [Freedoom](https://freedoom.github.io) also works, tested in emulation.
 
 What has been tested:
 
