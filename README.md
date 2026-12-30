@@ -1,6 +1,21 @@
 # Atari-7800-Patcher
 **This fork adds Atari Lynx, NES, Sega Master System, Game Gear and SG-1000 games: see [Atari Lynx support](#atari-lynx-support-this-fork), [NES support](#nes-support-this-fork) and [Sega support](#sega-master-system-game-gear-and-sg-1000-support-this-fork).**
 
+## Versions in this fork
+
+**Each version includes all the emulators and features of the version before it, so you only need the newest one: `patch_atari_usb_menu_lynx_v9.py`.** The file names still say "lynx", but the newer versions run much more than Lynx games.
+
+| Version | 2600 and 7800 | Lynx | NES | Master System, Game Gear, SG-1000 | What it added |
+|---|---|---|---|---|---|
+| **v9 (newest)** | Yes | Yes | Yes | Yes | Game Gear picture sizes |
+| v8 | Yes | Yes | Yes | Yes | Sega games and the FM sound switch |
+| v7 | Yes | Yes | Yes | No | NES games |
+| v5 | Yes | Yes | No | No | Lynx games |
+
+Always patch the stock, unpatched firmware file. Don't run one version on a file that another version has already patched.
+
+## About the original patcher
+
 Patch the Atari 7800+ to play games off a flash drive.
 This console has retroarch built in and that is being used to emulate the carts. What this does is it creates a menu to allow you to load backups from a flash drive and also load cartridges.
 
@@ -43,13 +58,11 @@ Paddles work, but you have to press fire to establish player 1.
 
 ## Atari Lynx support (this fork)
 
-`patch_atari_usb_menu_lynx_v8.py` does everything the original script does and also runs Atari Lynx (`.lnx`), NES (`.nes`), Master System (`.sms`), Game Gear (`.gg`) and SG-1000 (`.sg`) games from the USB menu. It is for the Atari 7800+ with firmware 2.0.1.7 and has been tested on a real console.
+Included in v5 and every later version. The newest, `patch_atari_usb_menu_lynx_v9.py`, does everything the original script does and also runs Atari Lynx (`.lnx`), NES (`.nes`), Master System (`.sms`), Game Gear (`.gg`) and SG-1000 (`.sg`) games from the USB menu. It is for the Atari 7800+ with firmware 2.0.1.7 and has been tested on a real console.
 
 To install, follow the steps above, but use the stock, unpatched firmware file and run:
 
-`python3 patch_atari_usb_menu_lynx_v8.py Atari_Firmware.img patched.img`
-
-Older versions: `patch_atari_usb_menu_lynx_v7.py` has Lynx and NES, and `patch_atari_usb_menu_lynx_v5.py` has Lynx only.
+`python3 patch_atari_usb_menu_lynx_v9.py Atari_Firmware.img patched.img`
 
 Keep a copy of the stock firmware file so you can go back.
 
@@ -87,7 +100,7 @@ The Lynx emulator is a modified build of [libretro-handy](https://github.com/lib
 
 ## NES support (this fork)
 
-Included in `patch_atari_usb_menu_lynx_v8.py`; install it as described above. Put your own unzipped `.nes` files, up to 4 MB each, on the flash drive.
+Included in v7 and every later version; install it as described above. Put your own unzipped `.nes` files, up to 4 MB each, on the flash drive.
 
 **NES controllers are not supported.** NES games are played with the Atari 7800 controller only.
 
@@ -109,7 +122,7 @@ The NES emulator is [libretro-fceumm](https://github.com/libretro/libretro-fceum
 
 ## Sega Master System, Game Gear and SG-1000 support (this fork)
 
-Included in `patch_atari_usb_menu_lynx_v8.py`; install it as described above. Put your own unzipped `.sms`, `.gg` or `.sg` files, up to 4 MB each, on the flash drive.
+Included in v8 and every later version; install it as described above. Put your own unzipped `.sms`, `.gg` or `.sg` files, up to 4 MB each, on the flash drive.
 
 **Sega controllers are not supported.** These games are played with the Atari 7800 controller only.
 
@@ -122,11 +135,23 @@ Included in `patch_atari_usb_menu_lynx_v8.py`; install it as described above. Pu
 | Reset | Restarts the game |
 | Right difficulty switch | B = FM sound, A = standard sound |
 | Controller in the right port | Player 2 |
-| 16:9 / 4:3 switch | Full screen width / the shape of an old TV |
+| 16:9 / 4:3 switch | Master System and SG-1000: full screen width / the shape of an old TV. Game Gear: large picture (800x720) / small picture (480x432) |
 
 - FM sound: some Master System games have a second soundtrack for Sega's FM sound chip. Games look for the chip only when they start, so set the switch first, or flip it during a game and press Reset. Reset starts the game from the beginning.
 - To swap buttons 1 and 2, put an empty file named `sega_swap_12` in the top folder of the flash drive.
 - Games with a battery save are saved on the console about every 10 seconds and when you leave the game with Select + Reset.
 - Light gun, paddle and trackball games do not work properly.
 
-The emulator is [Genesis Plus GX](https://github.com/libretro/Genesis-Plus-GX) with an added display and controller layer. Its license does not allow selling it or using it commercially, and that applies to `patch_atari_usb_menu_lynx_v8.py` too, because the emulator is inside it. The source and license are in `sega-core-src`.
+Game Gear picture sizes (v9 and later) are whole multiples of its 160x144 screen. To choose your own, put a file named `gg_size.txt` in the top folder of the flash drive with two numbers from 1 to 5, the size for 16:9 and then 4:3. The default is `5 3`.
+
+| Number | Picture size |
+|---|---|
+| 1 | 160x144 |
+| 2 | 320x288 |
+| 3 | 480x432 (4:3 default) |
+| 4 | 640x576 |
+| 5 | 800x720 (16:9 default) |
+
+For example, `5 4` gives 800x720 in 16:9 and 640x576 in 4:3. The file is read each time a Game Gear game starts and does not affect other games.
+
+The emulator is [Genesis Plus GX](https://github.com/libretro/Genesis-Plus-GX) with an added display and controller layer. Its license does not allow selling it or using it commercially, and that applies to v8 and every later version of the patcher too, because the emulator is inside them. The source and license are in `sega-core-src`.

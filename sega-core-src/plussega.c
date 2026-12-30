@@ -42,6 +42,8 @@ static pthread_cond_t  vcond = PTHREAD_COND_INITIALIZER;
 static bool     vrunning, vquit, vnew, vwide = true;
 static uint16_t vbuf[MAXW * MAXH];
 static unsigned vw = MAXW, vh = MAXH;
+enum { GGW = 160, GGH = 144 };
+static int      ggsize[2] = { 5, 3 };     /* screen pixels per Game Gear pixel: 16:9, 4:3 (GG_SIZES="5 3") */
 
 static void *video_main(void *arg)
 {
@@ -70,8 +72,9 @@ static void *video_main(void *arg)
 
       /* 16:9 fills the width, 4:3 is the shape of an old TV. Pictures of up to 192 lines fill the height; taller ones
        * are 3x. If either enlargement is not a whole number, the picture is first enlarged 4x, so its pixels come
-       * out even. Game Gear (160x144) is always whole: 8x5 or 6x5. */
+       * out even. Game Gear pictures are whole multiples of its 160x144 screen, and the switch picks the size. */
       SDL_Rect dst; dst.w = wide ? SCRW : 960; dst.h = h <= 192 ? SCRH : h * 3; if (dst.h > SCRH) dst.h = SCRH;
+      if (w == GGW && h == GGH) { int z = ggsize[wide ? 0 : 1]; dst.w = GGW * z; dst.h = GGH * z; }
       dst.x = (SCRW - dst.w) / 2; dst.y = (SCRH - dst.h) / 2;
       int soft = dst.w % w || dst.h % h; unsigned sc = soft ? SC : 1;
       if (!tex || w != tw || h != th || soft != tsoft)
@@ -263,7 +266,8 @@ RETRO_API void retro_set_input_poll(retro_input_poll_t cb) { front_poll = cb; gp
 RETRO_API void retro_set_input_state(retro_input_state_t cb) { (void)cb; gpgx_set_input_state(on_state); }
 RETRO_API bool retro_load_game(const struct retro_game_info *g)
 {
-   int k = read_switches();
+   int k = read_switches(), a, b; const char *z = getenv("GG_SIZES");
+   if (z && sscanf(z, "%d %d", &a, &b) == 2 && a >= 1 && a <= 5 && b >= 1 && b <= 5) { ggsize[0] = a; ggsize[1] = b; }
    fm_game = fm_switch = fm_on(k); want_restart = false; reset_down = k > 0 && (k & 2);
    if (!gpgx_load_game(g)) return false;
    dprintf(2, "[plussega] switches %d, FM sound %s\n", k, fm_game ? "on" : "off");
