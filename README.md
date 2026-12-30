@@ -4,6 +4,8 @@ Play games from a USB flash drive on the Atari 7800+. The patcher adds a game me
 
 This is a fork of [hiretsume/Atari-7800-Patcher](https://github.com/hiretsume/Atari-7800-Patcher), which made the USB menu for 2600 and 7800 games. This fork adds more systems.
 
+**[Watch it running Doom on a real console](https://youtu.be/CDRnpi3QjtE)** (YouTube)
+
 ## Choose a patcher
 
 The console runs one at a time, so choose the one with the games you want:
@@ -194,6 +196,6 @@ The USB menu and the original patcher are by [hiretsume](https://github.com/hire
 
 ## Video: Doom on an Atari 7800+
 
-Click the picture to watch it on YouTube.
+Click the picture to watch it on YouTube. To open it in a new tab, use Ctrl+click (Cmd+click on a Mac).
 
 [![Doom Running on an Atari 7800+](https://img.youtube.com/vi/CDRnpi3QjtE/maxresdefault.jpg)](https://youtu.be/CDRnpi3QjtE)
