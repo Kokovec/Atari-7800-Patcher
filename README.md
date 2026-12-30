@@ -191,3 +191,9 @@ The Doom engine is [PrBoom](https://github.com/libretro/libretro-prboom) (GPL ve
 ## Credits
 
 The USB menu and the original patcher are by [hiretsume](https://github.com/hiretsume/Atari-7800-Patcher), who used Claude to help create the script and tested over 30 firmware revisions. The Lynx, NES, Sega and Doom support in this fork was also made with Claude.
+
+## Video: Doom on an Atari 7800+
+
+Click the picture to watch it on YouTube.
+
+[![Doom Running on an Atari 7800+](https://img.youtube.com/vi/CDRnpi3QjtE/maxresdefault.jpg)](https://youtu.be/CDRnpi3QjtE)
