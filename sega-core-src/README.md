@@ -1,6 +1,6 @@
 # Sega core source
 
-`genplus_plus_libretro.so`, embedded in `patch_atari_usb_menu_lynx_v9.py`, is built from
+`genplus_plus_libretro.so`, embedded in `patch_atari_usb_menu_lynx_v14.py`, is built from
 [Genesis Plus GX](https://github.com/libretro/Genesis-Plus-GX) at commit
 `5d0164bc3f6795c84bc1f0035554743d14604acc`, plus one added file. Genesis Plus GX's own source is not changed.
 

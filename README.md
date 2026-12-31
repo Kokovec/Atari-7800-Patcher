@@ -12,13 +12,19 @@ The console runs one at a time, so choose the one with the games you want:
 
 | Patcher | Games it plays |
 |---|---|
-| `patch_atari_usb_menu_lynx_v9.py` | **All systems except Doom:** Atari 2600, 7800 and [Lynx](#atari-lynx), [NES](#nes), [Sega Master System, Game Gear and SG-1000](#sega-master-system-game-gear-and-sg-1000) |
+| `patch_atari_usb_menu_lynx_v14.py` | **All systems except Doom:** Atari 2600, 7800 and [Lynx](#atari-lynx), [NES](#nes), [Sega Master System, Game Gear and SG-1000](#sega-master-system-game-gear-and-sg-1000), [TurboGrafx-16 / PC Engine](#turbografx-16--pc-engine) on HuCard and CD |
 | `patch_atari_usb_menu_doom_v10.py` | **[Doom](#doom)**, plus Atari 2600 and 7800 |
-| `patch_atari_usb_menu_all_v10.py` | **Everything:** all the systems above, including Doom, in one |
+| `patch_atari_usb_menu_all_v10.py` | **Doom and most systems in one:** Atari 2600, 7800 and Lynx, NES, Sega and Doom, but not TurboGrafx-16 |
 
-Each file is the newest version and contains everything it needs. The numbers don't tell you which patcher has more in it: Doom v10 is not a newer version of v9.
+Each file is the newest version and contains everything it needs. The numbers don't tell you which patcher has more in it: Doom v10 is a separate line, not an older version of v14.
 
-The combined patcher has the same emulators as the other two, and games play the same way. It nearly fills the space in the console, so emulators added in the future may only come to the other patchers.
+`patch_atari_usb_menu_lynx_v14.py` contains everything that v9 had. New since v9:
+
+- TurboGrafx-16 / PC Engine games on HuCard and CD.
+- The menu opens much faster. Reading a drive with about 4000 games went from 15 seconds to under one second on a real console.
+- The menu lists up to 20000 games. The other two patchers stop at 4000, so on a drive with more, some folders are missing or incomplete.
+
+In the combined patcher, the Lynx, NES, Sega and Doom games play the same way as in the other two. It nearly fills the space in the console, so TurboGrafx-16 does not fit, and emulators added in the future may only come to the other patchers.
 
 All three are for the Atari 7800+ with firmware 2.0.1.7 and have been tested on a real console. For the Atari 2600+, see the [original project](https://github.com/hiretsume/Atari-7800-Patcher).
 
@@ -36,7 +42,7 @@ All three are for the Atari 7800+ with firmware 2.0.1.7 and have been tested on 
 3. Copy the patcher you chose into the extracted folder, and keep a copy of the stock `Atari_Firmware.img` somewhere safe so you can go back.
 4. Open a terminal in that folder and run one of these:
 
-   `python3 patch_atari_usb_menu_lynx_v9.py Atari_Firmware.img patched.img`
+   `python3 patch_atari_usb_menu_lynx_v14.py Atari_Firmware.img patched.img`
 
    `python3 patch_atari_usb_menu_doom_v10.py Atari_Firmware.img patched.img`
 
@@ -55,11 +61,13 @@ All three are for the Atari 7800+ with firmware 2.0.1.7 and have been tested on 
 - **7800 games must have names ending in `.a78`.** The menu starts every `.bin` file as a 2600 game, so a 7800 game named `.bin` gives static instead of playing. Rename it to `.a78`. For 2600 games, both `.a26` and `.bin` work.
 - Games can be in folders, up to 5 levels deep.
 - The original joystick, the original paddles and the CX78+ controller work. With paddles, press fire first to become player 1.
+- `patch_atari_usb_menu_lynx_v14.py` reads FAT32 drives quickly. Other formats are read the slow way.
+- The menu writes `romenu_log.txt` on the flash drive, which helps to find problems. v14 also writes `romenu_pads.txt`, a record of the controller signals in the menu. You can delete both.
 - Box art: put .jpg or .png pictures in a folder named `images` next to the games, with the same name as the game. For `2600/berzerk.a26`, use `2600/images/berzerk.jpg`.
 
 ## Atari Lynx
 
-In `patch_atari_usb_menu_lynx_v9.py` and `patch_atari_usb_menu_all_v10.py`. Put your own `.lnx` files on the flash drive.
+In `patch_atari_usb_menu_lynx_v14.py` and `patch_atari_usb_menu_all_v10.py`. Put your own `.lnx` files on the flash drive.
 
 | Console | Lynx |
 |---|---|
@@ -91,7 +99,7 @@ The Lynx emulator is a modified build of [libretro-handy](https://github.com/lib
 
 ## NES
 
-In `patch_atari_usb_menu_lynx_v9.py` and `patch_atari_usb_menu_all_v10.py`. Put your own unzipped `.nes` files, up to 4 MB each, on the flash drive.
+In `patch_atari_usb_menu_lynx_v14.py` and `patch_atari_usb_menu_all_v10.py`. Put your own unzipped `.nes` files, up to 4 MB each, on the flash drive.
 
 **NES controllers are not supported.** NES games are played with the Atari 7800 controller only.
 
@@ -113,7 +121,7 @@ The NES emulator is [libretro-fceumm](https://github.com/libretro/libretro-fceum
 
 ## Sega Master System, Game Gear and SG-1000
 
-In `patch_atari_usb_menu_lynx_v9.py` and `patch_atari_usb_menu_all_v10.py`. Put your own unzipped `.sms`, `.gg` or `.sg` files, up to 4 MB each, on the flash drive.
+In `patch_atari_usb_menu_lynx_v14.py` and `patch_atari_usb_menu_all_v10.py`. Put your own unzipped `.sms`, `.gg` or `.sg` files, up to 4 MB each, on the flash drive.
 
 **Sega controllers are not supported.** These games are played with the Atari 7800 controller only.
 
@@ -145,7 +153,41 @@ Game Gear picture sizes are whole multiples of its 160x144 screen. To choose you
 
 For example, `5 4` gives 800x720 in 16:9 and 640x576 in 4:3. The file is read each time a Game Gear game starts and does not affect other games.
 
-The emulator is [Genesis Plus GX](https://github.com/libretro/Genesis-Plus-GX) with an added display and controller layer. Its license does not allow selling it or using it commercially, and that applies to `patch_atari_usb_menu_lynx_v9.py` and `patch_atari_usb_menu_all_v10.py` too, because the emulator is inside them. The source and license are in `sega-core-src`.
+The emulator is [Genesis Plus GX](https://github.com/libretro/Genesis-Plus-GX) with an added display and controller layer. Its license does not allow selling it or using it commercially, and that applies to `patch_atari_usb_menu_lynx_v14.py` and `patch_atari_usb_menu_all_v10.py` too, because the emulator is inside them. The source and license are in `sega-core-src`.
+
+## TurboGrafx-16 / PC Engine
+
+Only in `patch_atari_usb_menu_lynx_v14.py`. Put your own games on the flash drive:
+
+| Type | Files | Tested |
+|---|---|---|
+| HuCard | Unzipped `.pce`, up to 4 MB | On a real Atari 7800+ |
+| CD-ROM² and Super CD-ROM² | `.chd`, or `.cue` with its `.bin` files in the same folder, up to 1 GB for each file | One game (`.chd`) on a real console; `.cue` only in emulation |
+| Arcade CD-ROM² | The same as for CD-ROM² | Not tested. The emulator includes the Arcade Card |
+| SuperGrafx | | Not supported |
+
+**CD games need your own System Card 3.0 file**, named `syscard3.pce`, on the flash drive, for example in the top folder. It is not included here. Without it, a CD game goes back to the menu and `romenu_log.txt` says `MISSING SYSTEM CARD`.
+
+**TurboGrafx-16 controllers are not supported.** These games are played with the Atari 7800 controller only.
+
+| Console | TurboGrafx-16 |
+|---|---|
+| Joystick | Direction pad |
+| First fire button | I |
+| Second fire button | II |
+| Select | Select |
+| Reset | Run |
+| Pause | Turbo on / off, for both controllers. It is off when a game starts |
+| Left difficulty switch | Turbo speed of button I: B = setting 2 (slower), A = setting 3 (faster) |
+| Right difficulty switch | Turbo speed of button II, the same way |
+| Controller in the right port | Player 2 |
+| 16:9 / 4:3 switch | Full screen width / the shape of an old TV |
+
+- To swap I and II, put an empty file named `tg16_swap_12` in the top folder of the flash drive.
+- `.chd` is the simplest format for CD games. With `.cue`, tracks smaller than about 500 KB can also appear in the menu as 2600 games.
+- Games that save are saved on the console about every 10 seconds and when you leave the game with Select + Reset.
+
+The emulator is [Beetle PCE Fast](https://github.com/libretro/beetle-pce-fast-libretro) (GPL version 2) with an added display and controller layer. The source is in `pce-core-src`.
 
 ## Doom
 
@@ -198,7 +240,7 @@ The Doom engine is [PrBoom](https://github.com/libretro/libretro-prboom) (GPL ve
 
 ## Credits
 
-The USB menu and the original patcher are by [hiretsume](https://github.com/hiretsume/Atari-7800-Patcher), who used Claude to help create the script and tested over 30 firmware revisions. The Lynx, NES, Sega and Doom support in this fork was also made with Claude.
+The USB menu and the original patcher are by [hiretsume](https://github.com/hiretsume/Atari-7800-Patcher), who used Claude to help create the script and tested over 30 firmware revisions. The Lynx, NES, Sega, TurboGrafx-16 and Doom support in this fork was also made with Claude.
 
 ## Video: Doom on an Atari 7800+
 
