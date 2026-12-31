@@ -1,6 +1,6 @@
 # Doom core source
 
-`prboom_plus_libretro.so`, embedded in `patch_atari_usb_menu_doom_v10.py` and `patch_atari_usb_menu_all_v12.py`, is built from
+`prboom_plus_libretro.so`, embedded in `patch_atari_usb_menu_all_v12.py`, is built from
 [libretro-prboom](https://github.com/libretro/libretro-prboom) at commit
 `a9eee3cf7f2a2223d35cc7c31a45d1e3a8a30849`, plus one added file and a one-line fix.
 
