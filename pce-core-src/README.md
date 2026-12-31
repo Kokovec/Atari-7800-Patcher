@@ -1,6 +1,6 @@
 # TurboGrafx-16 core source
 
-`pce_plus_libretro.so`, embedded in `patch_atari_usb_menu_lynx_v14.py`, is built from
+`pce_plus_libretro.so`, embedded in `patch_atari_usb_menu_lynx_v14.py` and `patch_atari_usb_menu_all_v12.py`, is built from
 [beetle-pce-fast-libretro](https://github.com/libretro/beetle-pce-fast-libretro) at commit
 `2e08e70fdb558ad865b738d48ffab5b03c4716e7`, plus one added file. The emulator's own source is not changed.
 
