@@ -1,5 +1,5 @@
 /* Loaded into the game list program (LD_PRELOAD). It makes the program read a FAT16/FAT32 USB drive quickly, and it filters
- * and records the controllers (at the end of this file).
+ * and records the controllers, and lets the player delete a game (both at the end of this file).
  *
  * The list program opens every game only to learn its size. For each open, Linux searches the folder from its beginning,
  * so a folder with 2000 games needs millions of steps (15 seconds on the console for 4000 games). The sizes are also in the
@@ -21,6 +21,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/ioctl.h>
+#include <sys/stat.h>
 #include <unistd.h>
 
 #define FAKE 0x6ffffff0            /* the "file" that the program holds while it asks for a size */
@@ -236,6 +237,185 @@ static void pads_closed(int fd)
    if (fd == keys_fd) keys_fd = -1;
    for (i = 0; i < 8; i++) if (js[i].fd == fd && fd >= 0) { say("js%d closed\n", js[i].n); js[i].fd = -1; }
 }
+/* ---- deleting a game ----
+ * Pause on a game asks whether to delete it: Reset deletes it from the drive, Pause cancels. All of it happens inside the
+ * program's own read of the console's buttons, so the program stands still meanwhile. It is always loaded at the same address
+ * (see dev/tools/patchmenu.py), so its list and its functions for drawing are used directly. */
+enum { SELECT = 1, RESET = 2, PAUSE = 4, GAME = 3, MAXTRACKS = 100 };
+typedef struct { char *dir, *name, *path; const char *type; } game;
+typedef struct { int kind; char name[300]; char tag[16]; int game; char path[600]; } row;           /* one line on the screen */
+_Static_assert(sizeof(void *) != 4 || sizeof(row) == 0x39c, "the program's own layout");
+#define V(type, at) (*(type *)(uintptr_t)(at))
+#define P_KEYS V(const char *, 0x44884)
+#define P_NG V(int, 0x44978)
+#define P_GAMES V(game *, 0x4497c)
+#define P_ROOT ((char *)0x44980)
+#define P_REN V(void *, 0x44b84)
+#define P_BIG V(void *, 0x44b88)
+#define P_MID V(void *, 0x44b8c)
+#define P_SMALL V(void *, 0x44b90)
+#define P_SEL V(int, 0x44b98)
+#define P_CUR ((char *)0x44da4)
+#define P_ROWS V(row *, 0x44fa4)
+#define P_NROWS V(int, 0x44fac)
+#define p_enter ((void (*)(const char *, const char *))0x22320)      /* show a folder, with this line chosen */
+#define p_draw ((void (*)(void))0x22cb0)
+#define p_text ((void (*)(void *, const char *, uint32_t, int, int, int, int))0x23fec)      /* font, text, colour, x, y, widest, 1 = centred */
+static enum { NONE, ASK, BUSY, FAILED } box; static const char *box_name, *box_more, *box_why;
+static int prog_ok = -1, prev = -1, hide; static uint32_t let_go[8], centred[8];
+static char tracks[MAXTRACKS][256]; static int ntracks;
+
+static int prog(void)
+{
+   if (prog_ok < 0) prog_ok = !strcmp(program_invocation_short_name, "romenu.bin") && V(uint32_t, 0x22320) == 0xe92d4ff0 && V(uint32_t, 0x22cb0) == 0xe92d4ff0 && V(uint32_t, 0x23fec) == 0xe92d4ff0;
+   return prog_ok;
+}
+void SDL_RenderPresent(void *r)                            /* the message goes on top of the finished picture */
+{
+   static void (*next)(void *); static int (*colour)(void *, uint8_t, uint8_t, uint8_t, uint8_t), (*fill)(void *, const int *);
+   static const int edge[4] = { 136, 196, 1008, 328 }, in[4] = { 140, 200, 1000, 320 };
+   if (!next) { next = dlsym(RTLD_NEXT, "SDL_RenderPresent"); colour = dlsym(RTLD_NEXT, "SDL_SetRenderDrawColor"); fill = dlsym(RTLD_NEXT, "SDL_RenderFillRect"); }
+   if (box != NONE && prog())
+   {
+      colour(r, 0xd0, 0x48, 0x30, 255); fill(r, edge); colour(r, 0x1a, 0x19, 0x22, 255); fill(r, in);
+      p_text(P_BIG, box == ASK ? "Delete this game from the USB drive?" : box == BUSY ? "Deleting..." : "The game could not be deleted", 0xfff5f5f5, 640, 228, 940, 1);
+      p_text(P_MID, box_name, 0xff78c8ff, 640, 310, 940, 1);
+      if (box == ASK && box_more) p_text(P_SMALL, box_more, 0xffb4aaaa, 640, 364, 940, 1);
+      if (box == FAILED) p_text(P_SMALL, box_why, 0xffb4aaaa, 640, 364, 940, 1);
+      if (box != BUSY) p_text(P_MID, box == ASK ? "PAUSE: Cancel          RESET: Delete" : "PAUSE: Back", 0xfff5f5f5, 640, 440, 940, 1);
+   }
+   next(r);
+}
+static int buttons(void)                                   /* -1: could not be read */
+{
+   char b[16]; int f = r_open(P_KEYS, O_RDONLY | O_CLOEXEC), n;
+   if (f < 0) return -1;
+   n = r_read(f, b, sizeof b - 1); r_close(f);
+   if (n <= 0) return -1;
+   b[n] = 0; return atoi(b);
+}
+static int wait_press(int accept, int held)                /* a button that was already down has to be let go first */
+{
+   struct js_event e; int i, v; void (*pump)(void) = dlsym(RTLD_DEFAULT, "SDL_PumpEvents"); int (*has)(uint32_t) = dlsym(RTLD_DEFAULT, "SDL_HasEvent");
+   for (;;)
+   {
+      usleep(20000); pump();
+      if (has(0x100)) return PAUSE;                        /* SDL_QUIT: the program has to end; it sees that itself afterwards */
+      /* what happens on the controllers meanwhile is dropped, except that a button or direction was let go */
+      for (i = 0; i < 8; i++) while (js[i].fd >= 0 && r_read(js[i].fd, &e, sizeof e) == sizeof e)
+         if (e.number < 32)
+         {
+            uint32_t bit = 1u << e.number; int axis = e.type & JS_EVENT_AXIS; uint32_t *m = axis ? centred : let_go;
+            if (axis ? e.value > -16000 && e.value < 16000 : !e.value) m[i] |= bit;
+         }
+      if ((v = buttons()) < 0) continue;
+      if (v != keys_last) say("console buttons %d\n", keys_last = v);
+      if ((i = v & ~held & accept)) { if (i != (i & -i)) { held = v; continue; } return i; }      /* both at once: neither */
+      held = v;
+   }
+}
+static int cue_files(const char *cue, char (*out)[256], int max)      /* the files in the same folder that a .cue names */
+{
+   char line[600], *a, *b; int n = 0; FILE *f = fopen(cue, "r");
+   if (!f) return 0;
+   while (n < max && fgets(line, sizeof line, f))
+   {
+      for (a = line; *a == ' ' || *a == '\t' || (uint8_t)*a >= 0x80; a++) ;
+      if (strncasecmp(a, "FILE", 4) || (a[4] != ' ' && a[4] != '\t')) continue;
+      for (a += 4; *a == ' ' || *a == '\t'; a++) ;
+      if (*a == '"') b = strchr(++a, '"'); else b = strpbrk(a, " \t\r\n");
+      if (!b || b == a || b - a > 255) continue;
+      *b = 0;
+      if (strpbrk(a, "/\\") || !strcmp(a, ".") || !strcmp(a, "..")) continue;
+      strcpy(out[n++], a);
+   }
+   fclose(f); return n;
+}
+static int is_cue(const char *s) { size_t n = strlen(s); return n > 4 && !strcasecmp(s + n - 4, ".cue"); }
+static void find_tracks(const game *g)                     /* what goes with a CD game; not files that another .cue needs too */
+{
+   static char other[MAXTRACKS][256]; char p[1400]; struct dirent *d; DIR *dir; int i, j, k, n; const char *own = strrchr(g->path, '/') + 1; struct stat st;
+   ntracks = 0;
+   if (!is_cue(g->path)) return;
+   ntracks = cue_files(g->path, tracks, MAXTRACKS);
+   if (!(dir = r_opendir(g->dir))) { ntracks = 0; return; }
+   while ((d = readdir(dir))) if (is_cue(d->d_name) && strcmp(d->d_name, own))
+   {
+      snprintf(p, sizeof p, "%s/%s", g->dir, d->d_name); n = cue_files(p, other, MAXTRACKS);
+      for (i = 0; i < n; i++) for (j = 0; j < ntracks; j++) if (!strcasecmp(other[i], tracks[j])) tracks[j][0] = 0;
+   }
+   r_closedir(dir);
+   for (i = k = 0; i < ntracks; i++)                       /* each one once, and only if it is there */
+   {
+      for (j = 0; j < k && strcasecmp(tracks[i], tracks[j]); j++) ;
+      snprintf(p, sizeof p, "%s/%s", g->dir, tracks[i]);
+      if (!tracks[i][0] || j < k || !strcasecmp(tracks[i], own) || stat(p, &st) || !S_ISREG(st.st_mode)) continue;
+      if (i != k) strcpy(tracks[k], tracks[i]);
+      k++;
+   }
+   ntracks = k;
+}
+static void unlist(const char *path)
+{
+   int i;
+   for (i = 0; i < P_NG; i++) if (!strcasecmp(P_GAMES[i].path, path))
+   {
+      memmove(&P_GAMES[i], &P_GAMES[i + 1], (P_NG - i - 1) * sizeof(game)); P_NG--; return;
+   }
+}
+static int inside(const char *dir)                         /* games left in this folder and the folders in it */
+{
+   int i, n = 0; size_t l = strlen(dir);
+   for (i = 0; i < P_NG; i++) if (!strncmp(P_GAMES[i].dir, dir, l) && (!P_GAMES[i].dir[l] || P_GAMES[i].dir[l] == '/')) n++;
+   return n;
+}
+static void delete_game(int held)
+{
+   row *r = &P_ROWS[P_SEL]; game g = P_GAMES[r->game]; char more[100], p[1400], dir[512], go[600] = ""; struct stat st; int i, f, key, lost = 0; char *s;
+   find_tracks(&g); box_name = strrchr(g.path, '/') + 1; box_more = NULL;
+   if (ntracks) { snprintf(more, sizeof more, ntracks == 1 ? "Its CD track file is deleted too" : "Its %d CD track files are deleted too", ntracks); box_more = more; }
+   box = ASK; p_draw(); key = wait_press(RESET | PAUSE, held);
+   if (key == RESET)
+   {
+      box = BUSY; p_draw(); errno = 0;
+      if (lstat(g.path, &st) || (!S_ISREG(st.st_mode) && (errno = EINVAL)) || unlink(g.path))
+      {
+         box_why = strerror(errno); fprintf(stderr, "\n[delete] FAILED %s: %s\n", g.path, box_why); say("delete failed\n");
+         box = FAILED; p_draw(); wait_press(RESET | PAUSE, RESET | PAUSE);
+      }
+      else
+      {
+         fprintf(stderr, "\n[delete] %s\n", g.path); say("game deleted\n");
+         for (i = 0; i < ntracks; i++)
+         {
+            snprintf(p, sizeof p, "%s/%s", g.dir, tracks[i]);
+            if (unlink(p)) lost++; else unlist(p);
+         }
+         if (ntracks) fprintf(stderr, "[delete] %d track files, %d could not be deleted\n", ntracks - lost, lost);
+         if ((f = r_open(g.dir, O_RDONLY | O_DIRECTORY | O_CLOEXEC)) >= 0) { syncfs(f); r_close(f); }      /* the console may be switched off any time */
+         /* stay at the same place in the list: on the next line, or the one before if this was the last */
+         i = P_SEL + 1 < P_NROWS ? P_SEL + 1 : P_SEL - 1;
+         if (i >= 0) snprintf(go, sizeof go, "%s", P_ROWS[i].path);
+         unlist(g.path); snprintf(dir, sizeof dir, "%s", P_CUR);
+         while (strcmp(dir, P_ROOT) && !inside(dir) && (s = strrchr(dir, '/')) && s > dir) { *s = 0; go[0] = 0; }      /* an empty folder isn't shown */
+         i = P_SEL; p_enter(dir, go[0] ? go : NULL);
+         if (!P_SEL && i > 0 && go[0] && strcmp(P_ROWS[0].path, go)) P_SEL = i < P_NROWS ? i : P_NROWS - 1;      /* that line has gone as well */
+      }
+   }
+   box = NONE; p_draw();
+}
+static int keys_seen(int v)                                /* what the program gets to see of the console's buttons */
+{
+   int was = prev;
+   prev = v;
+   if (was >= 0 && (v & PAUSE) && !(was & PAUSE) && !(v & (SELECT | RESET)) && prog() && P_REN && P_ROWS && P_SEL >= 0 && P_SEL < P_NROWS && P_ROWS[P_SEL].kind == GAME)
+   {
+      delete_game(v);
+      if ((was = buttons()) >= 0) v = was;
+      prev = v; hide = v & (SELECT | RESET | PAUSE);       /* Reset also means Play: not until it is pressed again */
+   }
+   hide &= v; return v & ~hide;
+}
 ssize_t read(int fd, void *b, size_t len)
 {
    ssize_t n = r_read(fd, b, len); int i, keep = errno; struct js_event *e = b;
@@ -244,10 +424,16 @@ ssize_t read(int fd, void *b, size_t len)
    {
       char t[16]; memcpy(t, b, n); t[n] = 0; i = atoi(t);
       if (i != keys_last) say("console buttons %d\n", keys_last = i);
+      if (keys_seen(i) != i) { i = prev & ~hide; n = snprintf(t, sizeof t, "%d\n", i); if ((size_t)n > len) n = len; memcpy(b, t, n); }
       return n;
    }
    for (i = 0; i < 8; i++) if (js[i].fd == fd) break;
    if (i == 8) return n;
+   if (n != sizeof *e && len >= sizeof *e && (let_go[i] | centred[i]))      /* let go while the message was on the screen */
+   {
+      uint32_t *m = let_go[i] ? let_go : centred; int bit = __builtin_ctz(m[i]);
+      m[i] &= m[i] - 1; memset(e, 0, sizeof *e); e->type = m == let_go ? JS_EVENT_BUTTON : JS_EVENT_AXIS; e->number = bit; return sizeof *e;
+   }
    for (; n == sizeof *e; n = r_read(fd, b, len), keep = errno)
    {
       int skip = 0; uint32_t bit = 1u << (e->number & 31);

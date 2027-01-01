@@ -8,7 +8,7 @@ This is a fork of [hiretsume/Atari-7800-Patcher](https://github.com/hiretsume/At
 
 ## Games it plays
 
-One patcher, `patch_atari_usb_menu_all_v12.py`, has everything:
+One patcher, `patch_atari_usb_menu_all_v13.py`, has everything:
 
 - Atari 2600 and 7800
 - [Atari Lynx](#atari-lynx)
@@ -18,6 +18,8 @@ One patcher, `patch_atari_usb_menu_all_v12.py`, has everything:
 - [Doom, Heretic, Hexen and add-on WADs](#doom)
 
 The menu lists up to 20000 games. Reading a FAT32 drive with about 8000 games takes under one second on a real console.
+
+New in v13: you can [delete a game from the menu](#using-the-menu), for example a ROM that doesn't work. Everything else is as in v12.
 
 If you used one of the earlier patchers from this page (`lynx` or `doom` in the name), this one replaces it. It has all their games, with the same controls.
 
@@ -34,10 +36,10 @@ It is for the Atari 7800+ with firmware 2.0.1.7 and has been tested on a real co
 
 1. Download the official firmware installer 2.0.1.7 from AtariAge and extract the .exe.
 2. Install Python 3. It is available in the Windows Store.
-3. Copy `patch_atari_usb_menu_all_v12.py` into the extracted folder, and keep a copy of the stock `Atari_Firmware.img` somewhere safe so you can go back.
+3. Copy `patch_atari_usb_menu_all_v13.py` into the extracted folder, and keep a copy of the stock `Atari_Firmware.img` somewhere safe so you can go back.
 4. Open a terminal in that folder and run:
 
-   `python3 patch_atari_usb_menu_all_v12.py Atari_Firmware.img patched.img`
+   `python3 patch_atari_usb_menu_all_v13.py Atari_Firmware.img patched.img`
 5. Delete `Atari_Firmware.img` and rename `patched.img` to `Atari_Firmware.img`.
 6. Run the updater .exe in the folder and update the console as usual.
 7. Put your games on the flash drive and connect it.
@@ -49,6 +51,7 @@ It is for the Atari 7800+ with firmware 2.0.1.7 and has been tested on a real co
 - With a flash drive connected, the console starts with a menu. Choose a game, or choose to load the cartridge.
 - Without a flash drive, an inserted cartridge starts by itself. With neither, you see the "no game detected" screen.
 - **To leave a game, hold Select + Reset for 3 seconds.** This goes back to the menu.
+- **To delete a game from the flash drive, highlight it and press Pause.** A message asks first: Reset deletes the game, Pause cancels. There is no undo, so keep a copy of your games. A `.cue` CD game is deleted together with its track files, except those that another `.cue` in the same folder uses. Saved games and box art stay.
 - **7800 games must have names ending in `.a78`.** The menu starts every `.bin` file as a 2600 game, so a 7800 game named `.bin` gives static instead of playing. Rename it to `.a78`. For 2600 games, both `.a26` and `.bin` work.
 - Games can be in folders, up to 5 levels deep.
 - The original joystick, the original paddles and the CX78+ controller work. With paddles, press fire first to become player 1.
@@ -144,7 +147,7 @@ Game Gear picture sizes are whole multiples of its 160x144 screen. To choose you
 
 For example, `5 4` gives 800x720 in 16:9 and 640x576 in 4:3. The file is read each time a Game Gear game starts and does not affect other games.
 
-The emulator is [Genesis Plus GX](https://github.com/libretro/Genesis-Plus-GX) with an added display and controller layer. Its license does not allow selling it or using it commercially, and that applies to `patch_atari_usb_menu_all_v12.py` too, because the emulator is inside it. The source and license are in `sega-core-src`.
+The emulator is [Genesis Plus GX](https://github.com/libretro/Genesis-Plus-GX) with an added display and controller layer. Its license does not allow selling it or using it commercially, and that applies to `patch_atari_usb_menu_all_v13.py` too, because the emulator is inside it. The source and license are in `sega-core-src`.
 
 ## TurboGrafx-16 / PC Engine
 
